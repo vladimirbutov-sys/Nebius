@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nebius Partner Portal — Prototype</title>
+<style>
+:root{
+  --bg:#0B0E15;--panel:#151A26;--panel2:#1E2536;--panel3:#262F44;
+  --border:#2A3142;--border-l:#3A4156;
+  --lime:#C6F24E;--lime-d:#9FC43A;--lime-l:#d9f87a;
+  --white:#FFFFFF;--gray:#8A91A3;--gray-l:#B8BFD0;--gray-d:#5A6175;
+  --red:#FF6B6B;--amber:#FFB74D;--green:#4CAF50;--blue:#60A5FA;
+  --r:14px;--rs:10px;--t:.25s cubic-bezier(.4,0,.2,1);
+  --font:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Roboto,sans-serif;
+  --mono:'SF Mono',Menlo,Monaco,Consolas,monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:var(--font);background:var(--bg);color:var(--white);min-height:100vh;font-size:14px;line-height:1.5}
+
+/* ===== TOP BAR ===== */
+.topbar{background:var(--panel);border-bottom:1px solid var(--border);padding:0 24px;height:56px;display:flex;align-items:center;gap:20px;position:sticky;top:0;z-index:100}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;letter-spacing:-.01em}
+.logo-mark{width:28px;height:28px;background:var(--lime);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--bg);font-weight:800;font-size:13px}
+.logo-sub{color:var(--gray);font-weight:400;font-size:13px;padding-left:12px;margin-left:10px;border-left:1px solid var(--border)}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:14px}
+.persona-chip{background:var(--panel2);border:1px solid var(--border);padding:6px 12px;border-radius:999px;font-size:12px;display:flex;align-items:center;gap:8px;cursor:pointer;transition:all var(--t)}
+.persona-chip:hover{border-color:var(--lime)}
+.persona-chip .dot{width:6px;height:6px;border-radius:50%;background:var(--lime)}
+.avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--lime),var(--lime-d));color:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;cursor:pointer}
+
+/* ===== LAYOUT ===== */
+.layout{display:flex;min-height:calc(100vh - 56px)}
+.sidebar{width:232px;background:var(--panel);border-right:1px solid var(--border);padding:16px 12px;position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto}
+.nav-group{margin-bottom:18px}
+.nav-group-t{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--gray-d);padding:8px 12px;font-weight:600}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;color:var(--gray-l);cursor:pointer;transition:all var(--t);font-size:13px;margin-bottom:2px}
+.nav-item:hover{background:var(--panel2);color:var(--white)}
+.nav-item.act{background:var(--panel3);color:var(--white)}
+.nav-item.act .nav-ico{color:var(--lime)}
+.nav-ico{width:18px;height:18px;color:var(--gray);flex-shrink:0}
+.badge-mvp{background:var(--lime);color:var(--bg);font-size:9px;padding:2px 6px;border-radius:4px;font-weight:700;margin-left:auto}
+.main{flex:1;padding:28px 32px;overflow-x:hidden}
+
+/* ===== HEADINGS ===== */
+.page-t{font-size:22px;font-weight:700;margin-bottom:4px;letter-spacing:-.01em}
+.page-s{color:var(--gray);font-size:13px;margin-bottom:24px}
+.section-t{font-size:15px;font-weight:600;margin:20px 0 12px}
+
+/* ===== BUTTONS ===== */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 18px;border:none;border-radius:var(--rs);font-size:13px;font-weight:600;cursor:pointer;transition:all var(--t);font-family:var(--font)}
+.btn-p{background:var(--lime);color:var(--bg)}
+.btn-p:hover{background:var(--lime-l)}
+.btn-s{background:var(--panel2);color:var(--white);border:1px solid var(--border)}
+.btn-s:hover{border-color:var(--lime);color:var(--lime)}
+.btn-g{background:transparent;color:var(--gray-l);border:1px solid var(--border)}
+.btn-g:hover{background:var(--panel2)}
+.btn-lg{padding:14px 24px;font-size:14px}
+.btn-back{background:transparent;border:none;color:var(--gray);font-size:13px;cursor:pointer;padding:6px 0;display:inline-flex;align-items:center;gap:6px;margin-bottom:16px}
+.btn-back:hover{color:var(--white)}
+
+/* ===== CARDS / STATS ===== */
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+.g-auto{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:var(--r);padding:20px;transition:border-color var(--t)}
+.card:hover{border-color:var(--border-l)}
+.stat-card{background:var(--panel);border:1px solid var(--border);border-radius:var(--r);padding:18px}
+.stat-lbl{color:var(--gray);font-size:11px;text-transform:uppercase;letter-spacing:.08em;font-weight:600;margin-bottom:8px}
+.stat-val{font-size:28px;font-weight:700;color:var(--white);letter-spacing:-.02em;line-height:1.1}
+.stat-delta{font-size:12px;margin-top:6px;display:flex;align-items:center;gap:4px}
+.stat-delta.up{color:var(--lime)}
+.stat-delta.down{color:var(--red)}
+.stat-sub{color:var(--gray);font-size:11px;margin-top:4px}
+
+/* ===== TABLES ===== */
+.tbl{width:100%;border-collapse:collapse;font-size:13px;background:var(--panel);border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+.tbl th{text-align:left;padding:12px 16px;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--gray);font-weight:600;border-bottom:1px solid var(--border);background:var(--panel2)}
+.tbl td{padding:14px 16px;border-bottom:1px solid var(--border);color:var(--gray-l)}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:var(--panel2);color:var(--white)}
+.tbl td.strong{color:var(--white);font-weight:500}
+.tbl .clickable{cursor:pointer}
+
+/* ===== BADGES / CHIPS ===== */
+.badge{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:600}
+.badge.lime{background:rgba(198,242,78,.15);color:var(--lime)}
+.badge.gray{background:var(--panel2);color:var(--gray-l)}
+.badge.amber{background:rgba(255,183,77,.15);color:var(--amber)}
+.badge.red{background:rgba(255,107,107,.15);color:var(--red)}
+.badge.blue{background:rgba(96,165,250,.15);color:var(--blue)}
+.dot-s{width:6px;height:6px;border-radius:50%;background:currentColor}
+
+/* ===== FORMS ===== */
+.fld{margin-bottom:18px}
+.fld-l{display:block;font-size:12px;color:var(--gray-l);margin-bottom:6px;font-weight:500}
+.inp,.sel,.ta{width:100%;background:var(--panel2);border:1px solid var(--border);border-radius:8px;padding:11px 14px;color:var(--white);font-size:13px;font-family:var(--font);transition:border-color var(--t)}
+.inp:focus,.sel:focus,.ta:focus{outline:none;border-color:var(--lime)}
+.ta{min-height:80px;resize:vertical}
+.inp-hint{font-size:11px;color:var(--gray);margin-top:4px}
+
+/* ===== RADIO CARD GRID (like smart-picker-v2) ===== */
+.rcard-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:12px 0 20px}
+.rcard{background:var(--panel2);border:2px solid var(--border);border-radius:var(--r);padding:18px 14px;cursor:pointer;transition:all var(--t);text-align:center}
+.rcard:hover{border-color:var(--lime);transform:translateY(-2px)}
+.rcard.sel{border-color:var(--lime);background:rgba(198,242,78,.08)}
+.rcard-ico{font-size:28px;margin-bottom:8px;display:block}
+.rcard-t{font-size:14px;font-weight:600;margin-bottom:3px;color:var(--white)}
+.rcard-d{font-size:11px;color:var(--gray)}
+
+/* ===== PROGRESS BAR (wizard) ===== */
+.wizard-head{background:var(--panel);border:1px solid var(--border);border-radius:var(--r);padding:18px 22px;margin-bottom:20px}
+.prog-bar{display:flex;gap:4px;margin-bottom:8px}
+.prog-s{flex:1;height:4px;background:var(--border);border-radius:2px;transition:background var(--t)}
+.prog-s.on{background:var(--lime)}
+.prog-l{font-size:12px;color:var(--gray);display:flex;justify-content:space-between}
+.prog-l .cur{color:var(--lime);font-weight:600}
+
+/* ===== MODAL ===== */
+.modal-scrim{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:1000;backdrop-filter:blur(4px)}
+.modal-scrim.act{display:flex}
+.modal{background:var(--panel);border:1px solid var(--border);border-radius:var(--r);width:min(540px,90vw);max-height:90vh;overflow-y:auto;padding:28px;animation:fi .25s ease}
+.modal-t{font-size:18px;font-weight:700;margin-bottom:4px}
+.modal-s{color:var(--gray);font-size:13px;margin-bottom:22px}
+@keyframes fi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ===== TABS ===== */
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--border);margin-bottom:24px}
+.tab{padding:10px 16px;cursor:pointer;color:var(--gray);font-size:13px;font-weight:500;border-bottom:2px solid transparent;transition:all var(--t);margin-bottom:-1px}
+.tab:hover{color:var(--white)}
+.tab.act{color:var(--lime);border-bottom-color:var(--lime)}
+
+/* ===== CHART ===== */
+.chart-wrap{background:var(--panel);border:1px solid var(--border);border-radius:var(--r);padding:20px;margin-bottom:16px}
+.chart-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.chart-range{display:flex;gap:4px;background:var(--panel2);padding:3px;border-radius:8px}
+.chart-range span{padding:4px 10px;font-size:11px;color:var(--gray);cursor:pointer;border-radius:5px;transition:all var(--t)}
+.chart-range span.act{background:var(--panel3);color:var(--lime)}
+.chart{display:flex;align-items:flex-end;gap:4px;height:180px;margin-bottom:8px}
+.chart-bar{flex:1;background:linear-gradient(180deg,var(--lime),var(--lime-d));border-radius:3px 3px 0 0;min-height:6px;transition:transform var(--t),opacity var(--t);cursor:pointer;opacity:.85}
+.chart-bar:hover{opacity:1;transform:scaleY(1.03)}
+.chart-xaxis{display:flex;gap:4px;margin-top:6px}
+.chart-xaxis span{flex:1;font-size:10px;color:var(--gray);text-align:center}
+
+/* ===== ACTIVITY FEED ===== */
+.feed{display:flex;flex-direction:column;gap:2px}
+.feed-item{display:flex;gap:12px;padding:10px 14px;border-radius:8px;transition:background var(--t)}
+.feed-item:hover{background:var(--panel2)}
+.feed-ico{width:32px;height:32px;border-radius:50%;background:var(--panel3);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;color:var(--lime)}
+.feed-b{flex:1;min-width:0}
+.feed-t{font-size:13px;color:var(--white);margin-bottom:2px}
+.feed-d{font-size:11px;color:var(--gray)}
+.feed-time{font-size:11px;color:var(--gray);white-space:nowrap}
+
+/* ===== SPENDING LIMIT BAR ===== */
+.limit-card{background:var(--panel2);border:1px solid var(--border);border-radius:var(--rs);padding:16px;margin-bottom:16px}
+.limit-top{display:flex;justify-content:space-between;margin-bottom:10px;font-size:13px}
+.limit-top .cur{color:var(--lime);font-weight:600}
+.limit-bar{height:8px;background:var(--panel3);border-radius:4px;overflow:hidden;margin-bottom:10px}
+.limit-fill{height:100%;background:linear-gradient(90deg,var(--lime),var(--lime-d));border-radius:4px;transition:width .6s ease}
+.limit-thresholds{display:flex;gap:14px;font-size:11px;color:var(--gray)}
+
+/* ===== DEAL STATUS ===== */
+.deal-banner{background:linear-gradient(135deg,rgba(198,242,78,.08),rgba(198,242,78,.02));border:1px solid var(--lime);border-radius:var(--r);padding:18px;margin-bottom:20px;display:flex;gap:16px;align-items:center}
+.deal-banner-ico{width:44px;height:44px;border-radius:50%;background:var(--lime);color:var(--bg);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;font-weight:700}
+.deal-banner-t{font-weight:600;font-size:14px;margin-bottom:2px}
+.deal-banner-d{font-size:12px;color:var(--gray-l)}
+.deal-banner-d b{color:var(--lime)}
+
+/* ===== SUCCESS SCREEN ===== */
+.success{text-align:center;padding:40px 24px;background:var(--panel);border:1px solid var(--border);border-radius:var(--r)}
+.success-ico{width:72px;height:72px;border-radius:50%;background:rgba(198,242,78,.15);color:var(--lime);display:flex;align-items:center;justify-content:center;font-size:36px;margin:0 auto 20px;font-weight:700}
+.success-t{font-size:22px;font-weight:700;margin-bottom:8px}
+.success-d{color:var(--gray-l);font-size:14px;margin-bottom:24px;max-width:460px;margin-left:auto;margin-right:auto}
+
+/* ===== HEALTH SCORE CELL ===== */
+.health{display:flex;align-items:center;gap:8px}
+.health-val{font-weight:600;font-size:14px;width:30px;text-align:right}
+.health-bar{width:60px;height:6px;background:var(--panel3);border-radius:3px;overflow:hidden}
+.health-fill{height:100%;border-radius:3px}
+.health.good .health-val{color:var(--lime)}
+.health.good .health-fill{background:var(--lime)}
+.health.mid .health-val{color:var(--amber)}
+.health.mid .health-fill{background:var(--amber)}
+.health.low .health-val{color:var(--red)}
+.health.low .health-fill{background:var(--red)}
+
+/* ===== ALERT PANEL ===== */
+.alert-panel{background:var(--panel);border:1px solid var(--border);border-radius:var(--r);padding:20px}
+.alert-item{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
+.alert-item:last-child{border-bottom:none}
+.alert-dot{width:8px;height:8px;border-radius:50%;margin-top:6px;flex-shrink:0}
+.alert-dot.red{background:var(--red)}
+.alert-dot.amber{background:var(--amber)}
+.alert-dot.blue{background:var(--blue)}
+.alert-t{font-size:13px;color:var(--white);margin-bottom:2px}
+.alert-d{font-size:11px;color:var(--gray)}
+
+/* ===== VIEW SYSTEM ===== */
+.view{display:none;animation:fi .3s ease}
+.view.act{display:block}
+
+/* ===== MISC ===== */
+.hl-lime{color:var(--lime)}
+.hl-mono{font-family:var(--mono);font-size:12px;background:var(--panel2);padding:2px 6px;border-radius:4px}
+.divider{height:1px;background:var(--border);margin:24px 0}
+.flex-row{display:flex;align-items:center;gap:10px}
+.flex-col{display:flex;flex-direction:column;gap:6px}
+.spacer{flex:1}
+
+.hero-banner{background:linear-gradient(135deg,var(--panel),var(--panel2));border:1px solid var(--border);border-radius:var(--r);padding:24px;margin-bottom:24px;display:flex;align-items:center;gap:20px}
+.hero-banner .hb-ico{width:56px;height:56px;border-radius:var(--r);background:var(--lime);color:var(--bg);display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0}
+.hero-banner .hb-t{font-size:18px;font-weight:700;margin-bottom:4px}
+.hero-banner .hb-d{color:var(--gray-l);font-size:13px}
+
+@media(max-width:900px){
+  .sidebar{display:none}
+  .main{padding:20px}
+  .g3,.g4{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ TOP BAR ============ -->
+<div class="topbar">
+  <div class="logo">
+    <div class="logo-mark">N</div>
+    <span>nebius</span>
+    <span class="logo-sub">Partner Portal</span>
+  </div>
+  <div class="topbar-right">
+    <div class="persona-chip" onclick="openPersonaSwitch()">
+      <span class="dot"></span>
+      <span id="personaLabel">Reseller · AI Nordic SI</span>
+      <span style="color:var(--gray)">›</span>
+    </div>
+    <div class="avatar">VB</div>
+  </div>
+</div>
+
+<!-- ============ LAYOUT ============ -->
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="nav-group">
+      <div class="nav-group-t">Main</div>
+      <div class="nav-item act" data-view="dashboard" onclick="go('dashboard')">
+        <span class="nav-ico">■</span> Dashboard
+      </div>
+      <div class="nav-item" data-view="customers" onclick="go('customers')">
+        <span class="nav-ico">▢</span> Customers
+      </div>
+      <div class="nav-item" data-view="deals" onclick="go('deals')">
+        <span class="nav-ico">◆</span> Deals
+        <span class="badge-mvp">MVP</span>
+      </div>
+      <div class="nav-item" data-view="billing" onclick="go('billing')">
+        <span class="nav-ico">$</span> Billing
+      </div>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-t">Onboarding</div>
+      <div class="nav-item" data-view="onboarding" onclick="go('onboarding')">
+        <span class="nav-ico">→</span> Apply as Partner
+      </div>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-t">Internal (Nebius)</div>
+      <div class="nav-item" data-view="internal" onclick="go('internal')">
+        <span class="nav-ico">☆</span> Partner Manager View
+      </div>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-t">Settings</div>
+      <div class="nav-item" data-view="settings" onclick="go('settings')">
+        <span class="nav-ico">⚙</span> Org · Users · SSO · API
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- ================================================= -->
+    <!-- VIEW: DASHBOARD (Persona: Reseller Sales Manager)  -->
+    <!-- ================================================= -->
+    <div class="view act" id="v-dashboard">
+      <div class="page-t">Welcome back, Alex</div>
+      <div class="page-s">AI Nordic SI · Stockholm · Reseller tier: <span class="badge lime"><span class="dot-s"></span>Silver</span></div>
+
+      <!-- Stat cards -->
+      <div class="grid g4" style="margin-bottom:20px">
+        <div class="stat-card">
+          <div class="stat-lbl">This Month Revenue</div>
+          <div class="stat-val">$184,210</div>
+          <div class="stat-delta up">▲ 23% vs last month</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-lbl">Active Customers</div>
+          <div class="stat-val">24</div>
+          <div class="stat-sub">+2 this month</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-lbl">GPU-Hours (MTD)</div>
+          <div class="stat-val">12,480</div>
+          <div class="stat-sub">H200 · B200 · GB300</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-lbl">Open Deals</div>
+          <div class="stat-val">6</div>
+          <div class="stat-sub">$3.2M estimated ACV</div>
+        </div>
+      </div>
+
+      <!-- Quick actions -->
+      <div class="grid g3" style="margin-bottom:24px">
+        <div class="card" style="cursor:pointer;display:flex;align-items:center;gap:14px" onclick="openModal('create-customer')">
+          <div style="width:44px;height:44px;border-radius:var(--rs);background:rgba(198,242,78,.15);color:var(--lime);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700">+</div>
+          <div>
+            <div style="font-weight:600;margin-bottom:2px">Create Customer</div>
+            <div style="font-size:12px;color:var(--gray)">Spin up a workspace in 5 minutes</div>
+          </div>
+        </div>
+        <div class="card" style="cursor:pointer;display:flex;align-items:center;gap:14px" onclick="go('deals');showDealForm()">
+          <div style="width:44px;height:44px;border-radius:var(--rs);background:rgba(198,242,78,.15);color:var(--lime);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700">◆</div>
+          <div>
+            <div style="font-weight:600;margin-bottom:2px">Register Deal</div>
+            <div style="font-size:12px;color:var(--gray)">&lt;24h auto-approve · 90-day protection</div>
+          </div>
+        </div>
+        <div class="card" style="cursor:pointer;display:flex;align-items:center;gap:14px" onclick="go('billing')">
+          <div style="width:44px;height:44px;border-radius:var(--rs);background:rgba(198,242,78,.15);color:var(--lime);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700">$</div>
+          <div>
+            <div style="font-weight:600;margin-bottom:2px">View Invoices</div>
+            <div style="font-size:12px;color:var(--gray)">March invoice ready to download</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chart + Activity feed -->
+      <div class="grid g2" style="grid-template-columns:1.6fr 1fr;gap:16px">
+        <div class="chart-wrap">
+          <div class="chart-head">
+            <div>
+              <div style="font-weight:600;margin-bottom:2px">Revenue trend</div>
+              <div style="font-size:11px;color:var(--gray)">Last 6 months · USD</div>
+            </div>
+            <div class="chart-range">
+              <span>7d</span><span>30d</span><span class="act">6m</span><span>1y</span>
+            </div>
+          </div>
+          <div class="chart" id="revChart"></div>
+          <div class="chart-xaxis">
+            <span>Oct</span><span>Nov</span><span>Dec</span><span>Jan</span><span>Feb</span><span>Mar</span>
+          </div>
+        </div>
+        <div class="card" style="padding:18px">
+          <div style="font-weight:600;margin-bottom:12px">Recent Activity</div>
+          <div class="feed">
+            <div class="feed-item"><div class="feed-ico">+</div><div class="feed-b"><div class="feed-t">Customer <b>Helsinki Bank</b> created</div><div class="feed-d">Workspace provisioned · EU-Finland</div></div><div class="feed-time">2m ago</div></div>
+            <div class="feed-item"><div class="feed-ico">◆</div><div class="feed-b"><div class="feed-t">Deal <b>Nordea Corp</b> auto-approved</div><div class="feed-d">$2.4M ACV · price protection to 12-Jul-2026</div></div><div class="feed-time">18m ago</div></div>
+            <div class="feed-item"><div class="feed-ico">$</div><div class="feed-b"><div class="feed-t">Invoice <b>INV-2026-03</b> issued</div><div class="feed-d">$184,210 · due 15-Apr-2026</div></div><div class="feed-time">1h ago</div></div>
+            <div class="feed-item"><div class="feed-ico">⚠</div><div class="feed-b"><div class="feed-t">Spending alert · <b>Acme AI</b></div><div class="feed-d">80% of monthly limit reached</div></div><div class="feed-time">3h ago</div></div>
+            <div class="feed-item"><div class="feed-ico">✓</div><div class="feed-b"><div class="feed-t">New team member invited</div><div class="feed-d">lars@ai-nordic.se · Finance Manager</div></div><div class="feed-time">Yesterday</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================================================= -->
+    <!-- VIEW: CUSTOMERS                                    -->
+    <!-- ================================================= -->
+    <div class="view" id="v-customers">
+      <div class="flex-row" style="justify-content:space-between;margin-bottom:24px">
+        <div>
+          <div class="page-t">Customers</div>
+          <div class="page-s">24 active · 2 provisioning · $184K MTD consumption</div>
+        </div>
+        <button class="btn btn-p" onclick="openModal('create-customer')">+ Create Customer</button>
+      </div>
+
+      <div id="cust-list">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>Customer</th><th>Region</th><th>Status</th><th>MTD GPU-h</th><th>MTD Cost</th><th>Limit Used</th><th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="clickable" onclick="openCustomerDetail()">
+              <td class="strong">Helsinki Bank</td><td>EU-Finland</td>
+              <td><span class="badge lime"><span class="dot-s"></span>Active</span></td>
+              <td>4,812</td><td>$58,400</td>
+              <td><div class="flex-row"><div class="health good" style="width:90px"><div class="health-bar"><div class="health-fill" style="width:67%"></div></div></div><span style="font-size:11px;color:var(--gray)">67%</span></div></td>
+              <td>→</td>
+            </tr>
+            <tr class="clickable" onclick="openCustomerDetail()">
+              <td class="strong">Nordic Pharma AI</td><td>EU-Finland</td>
+              <td><span class="badge lime"><span class="dot-s"></span>Active</span></td>
+              <td>3,240</td><td>$38,880</td>
+              <td><div class="flex-row"><div class="health good" style="width:90px"><div class="health-bar"><div class="health-fill" style="width:42%"></div></div></div><span style="font-size:11px;color:var(--gray)">42%</span></div></td>
+              <td>→</td>
+            </tr>
+            <tr class="clickable" onclick="openCustomerDetail()">
+              <td class="strong">Acme AI</td><td>UK</td>
+              <td><span class="badge amber"><span class="dot-s"></span>Alert</span></td>
+              <td>2,180</td><td>$26,160</td>
+              <td><div class="flex-row"><div class="health mid" style="width:90px"><div class="health-bar"><div class="health-fill" style="width:82%"></div></div></div><span style="font-size:11px;color:var(--amber)">82%</span></div></td>
+              <td>→</td>
+            </tr>
+            <tr class="clickable" onclick="openCustomerDetail()">
+              <td class="strong">Stockholm Robotics</td><td>EU-Finland</td>
+              <td><span class="badge lime"><span class="dot-s"></span>Active</span></td>
+              <td>1,960</td><td>$23,520</td>
+              <td><div class="flex-row"><div class="health good" style="width:90px"><div class="health-bar"><div class="health-fill" style="width:33%"></div></div></div><span style="font-size:11px;color:var(--gray)">33%</span></div></td>
+              <td>→</td>
+            </tr>
+            <tr>
+              <td class="strong">Oslo Defense Labs</td><td>EU-Finland</td>
+              <td><span class="badge gray"><span class="dot-s"></span>Provisioning</span></td>
+              <td>—</td><td>—</td><td style="color:var(--gray)">just created</td>
+              <td></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Customer detail (hidden by default) -->
+      <div id="cust-detail" style="display:none">
+        <button class="btn-back" onclick="closeCustomerDetail()">← Back to customers</button>
+        <div class="flex-row" style="justify-content:space-between;margin-bottom:8px">
+          <div class="page-t">Helsinki Bank</div>
+          <span class="badge lime"><span class="dot-s"></span>Active · EU-Finland</span>
+        </div>
+        <div class="page-s">Customer ID <span class="hl-mono">ws-hb-a7f3c2</span> · Created 12-Mar-2026 · Billing contact: it@helsinki-bank.fi</div>
+
+        <div class="tabs">
+          <div class="tab act">Overview</div>
+          <div class="tab">Usage</div>
+          <div class="tab">Billing</div>
+          <div class="tab">Settings</div>
+        </div>
+
+        <div class="grid g2" style="grid-template-columns:1.5fr 1fr;gap:20px">
+          <div>
+            <div class="chart-wrap">
+              <div class="chart-head">
+                <div>
+                  <div style="font-weight:600;margin-bottom:2px">GPU-hours / day</div>
+                  <div style="font-size:11px;color:var(--gray)">4,812 h this month · $58,400</div>
+                </div>
+                <div class="chart-range"><span>7d</span><span class="act">30d</span><span>90d</span></div>
+              </div>
+              <div class="chart" id="usageChart"></div>
+            </div>
+            <div class="card">
+              <div style="font-weight:600;margin-bottom:14px">Usage breakdown by instance type</div>
+              <table class="tbl" style="border:none">
+                <thead><tr><th>Instance</th><th>Hours</th><th>Cost</th><th>% of total</th></tr></thead>
+                <tbody>
+                  <tr><td class="strong">B200 8×</td><td>2,400</td><td>$38,400</td><td>66%</td></tr>
+                  <tr><td class="strong">H200 8×</td><td>1,800</td><td>$14,400</td><td>25%</td></tr>
+                  <tr><td class="strong">Storage SSD</td><td>500,000 GB-h</td><td>$3,750</td><td>6%</td></tr>
+                  <tr><td class="strong">Network egress</td><td>12 TB</td><td>$1,850</td><td>3%</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div>
+            <div class="limit-card">
+              <div class="limit-top"><span>Monthly spending limit</span><span class="cur">$58,400 / $87,500</span></div>
+              <div class="limit-bar"><div class="limit-fill" style="width:67%"></div></div>
+              <div class="limit-thresholds">
+                <span>▸ Alert 50% ✓</span>
+                <span>▸ Alert 80% —</span>
+                <span>▸ Alert 100% —</span>
+              </div>
+            </div>
+            <div class="card" style="padding:16px;margin-bottom:16px">
+              <div style="font-weight:600;margin-bottom:12px">Your margin</div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:13px"><span style="color:var(--gray)">Wholesale (Nebius)</span><span>$58,400</span></div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:13px"><span style="color:var(--gray)">Retail (your markup 25%)</span><span>$73,000</span></div>
+              <div class="divider" style="margin:10px 0"></div>
+              <div style="display:flex;justify-content:space-between;font-size:14px;font-weight:600"><span>Margin MTD</span><span class="hl-lime">+ $14,600</span></div>
+            </div>
+            <button class="btn btn-s" style="width:100%">Export to CSV</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================================================= -->
+    <!-- VIEW: DEALS                                        -->
+    <!-- ================================================= -->
+    <div class="view" id="v-deals">
+      <div class="flex-row" style="justify-content:space-between;margin-bottom:8px">
+        <div>
+          <div class="page-t">Deal Registration</div>
+          <div class="page-s">Protect your pipeline · &lt;24h auto-approve · 90-day price protection (365d for ACV &gt;$1M)</div>
+        </div>
+        <button class="btn btn-p" onclick="showDealForm()">+ Register Deal</button>
+      </div>
+
+      <div class="deal-banner">
+        <div class="deal-banner-ico">⚡</div>
+        <div>
+          <div class="deal-banner-t">We auto-approve deals in <b style="color:var(--lime)">under 24 hours</b></div>
+          <div class="deal-banner-d">AWS ACE averages <b>5 days</b>. Beat your competition to the customer.</div>
+        </div>
+      </div>
+
+      <div id="deal-list">
+        <table class="tbl">
+          <thead><tr><th>Customer</th><th>ACV</th><th>Close date</th><th>Status</th><th>Protection until</th><th>Registered</th></tr></thead>
+          <tbody>
+            <tr><td class="strong">Nordea Corp</td><td>$2,400,000</td><td>30-Jun-2026</td>
+                <td><span class="badge lime"><span class="dot-s"></span>Approved</span></td>
+                <td>12-Jul-2026 <span class="badge blue" style="margin-left:4px">365d</span></td>
+                <td>14-Apr-2026 · 18m ago</td></tr>
+            <tr><td class="strong">European Bank AG</td><td>$500,000</td><td>30-Jun-2026</td>
+                <td><span class="badge lime"><span class="dot-s"></span>Approved</span></td>
+                <td>14-Jul-2026</td><td>14-Apr-2026</td></tr>
+            <tr><td class="strong">Helsinki Pharma</td><td>$180,000</td><td>15-May-2026</td>
+                <td><span class="badge amber"><span class="dot-s"></span>Pending review</span></td>
+                <td>—</td><td>13-Apr-2026</td></tr>
+            <tr><td class="strong">Quantori Labs</td><td>$85,000</td><td>01-May-2026</td>
+                <td><span class="badge lime"><span class="dot-s"></span>Approved</span></td>
+                <td>11-Jul-2026</td><td>11-Apr-2026</td></tr>
+            <tr><td class="strong">Acme Robotics</td><td>$1,200,000</td><td>closed lost</td>
+                <td><span class="badge red"><span class="dot-s"></span>Lost</span></td>
+                <td>—</td><td>08-Mar-2026</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Deal form -->
+      <div id="deal-form" style="display:none">
+        <button class="btn-back" onclick="hideDealForm()">← Back to deals</button>
+        <div class="page-t">Register a new deal</div>
+        <div class="page-s">Protect pricing and lock in co-sell with Nebius reps</div>
+
+        <div class="card" style="max-width:680px">
+          <div class="grid g2">
+            <div class="fld"><label class="fld-l">Customer name</label><input class="inp" value="BNP Paribas AI Lab"></div>
+            <div class="fld"><label class="fld-l">Country</label>
+              <select class="sel"><option>France</option><option>Germany</option><option>Finland</option><option>United Kingdom</option><option>Sweden</option></select>
+            </div>
+            <div class="fld"><label class="fld-l">Estimated annual contract value (USD)</label><input class="inp" value="850,000"></div>
+            <div class="fld"><label class="fld-l">Expected close date</label><input class="inp" type="date" value="2026-07-31"></div>
+          </div>
+          <div class="fld"><label class="fld-l">Primary contact</label><input class="inp" value="Dr. Marie Lefebvre · marie.lefebvre@bnpparibas.com"></div>
+          <div class="fld"><label class="fld-l">Deal description</label><textarea class="ta">GPU cluster for fraud-detection model training. EU-sovereign deployment required (no US transfer). Expected workload: 8× B200 for 6 months training + inference.</textarea></div>
+
+          <div class="deal-banner" style="margin:20px 0 0">
+            <div class="deal-banner-ico">✓</div>
+            <div>
+              <div class="deal-banner-t">On approval you get</div>
+              <div class="deal-banner-d">
+                <b>90-day price protection</b> (365 days since ACV &gt; $1M target)<br>
+                <b>Co-sell with Nebius field</b> — deal visible to Nebius sales for joint pursuit<br>
+                <b>Auto-sync to Salesforce Opportunity</b>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex-row" style="justify-content:flex-end;gap:10px;margin-top:20px">
+            <button class="btn btn-g" onclick="hideDealForm()">Cancel</button>
+            <button class="btn btn-p" onclick="submitDeal()">Submit deal registration</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="deal-success" style="display:none">
+        <div class="success">
+          <div class="success-ico">✓</div>
+          <div class="success-t">Deal registered</div>
+          <div class="success-d">Deal <span class="hl-mono">deal-bnp-9x2k</span> is in <b class="hl-lime">pending review</b>. You will receive a decision within 24 hours. Price protection will apply from the moment of approval.</div>
+          <button class="btn btn-s" onclick="hideDealForm()">Back to deals</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================================================= -->
+    <!-- VIEW: BILLING                                      -->
+    <!-- ================================================= -->
+    <div class="view" id="v-billing">
+      <div class="page-t">Billing</div>
+      <div class="page-s">Invoices, reconciliation, margin · Auto-generated on the 1st of each month</div>
+
+      <div class="grid g4" style="margin-bottom:20px">
+        <div class="stat-card"><div class="stat-lbl">This month wholesale</div><div class="stat-val">$184,210</div><div class="stat-sub">From Nebius</div></div>
+        <div class="stat-card"><div class="stat-lbl">Expected retail (25% markup)</div><div class="stat-val">$230,263</div><div class="stat-sub">To your customers</div></div>
+        <div class="stat-card"><div class="stat-lbl">Your margin MTD</div><div class="stat-val hl-lime">+$46,053</div><div class="stat-sub">Across 24 customers</div></div>
+        <div class="stat-card"><div class="stat-lbl">Services multiplier</div><div class="stat-val">3.4×</div><div class="stat-sub">Per $1 Nebius consumption</div></div>
+      </div>
+
+      <table class="tbl">
+        <thead><tr><th>Invoice #</th><th>Period</th><th>Amount (USD)</th><th>Status</th><th>Due date</th><th>Actions</th></tr></thead>
+        <tbody>
+          <tr><td class="strong hl-mono">INV-2026-03</td><td>March 2026</td><td>$184,210</td>
+              <td><span class="badge amber"><span class="dot-s"></span>Issued</span></td>
+              <td>15-Apr-2026</td>
+              <td><button class="btn btn-s" style="padding:6px 12px">PDF</button> <button class="btn btn-g" style="padding:6px 12px">CSV</button></td></tr>
+          <tr><td class="strong hl-mono">INV-2026-02</td><td>February 2026</td><td>$149,840</td>
+              <td><span class="badge lime"><span class="dot-s"></span>Paid</span></td>
+              <td>15-Mar-2026</td>
+              <td><button class="btn btn-s" style="padding:6px 12px">PDF</button> <button class="btn btn-g" style="padding:6px 12px">CSV</button></td></tr>
+          <tr><td class="strong hl-mono">INV-2026-01</td><td>January 2026</td><td>$128,290</td>
+              <td><span class="badge lime"><span class="dot-s"></span>Paid</span></td>
+              <td>15-Feb-2026</td>
+              <td><button class="btn btn-s" style="padding:6px 12px">PDF</button> <button class="btn btn-g" style="padding:6px 12px">CSV</button></td></tr>
+          <tr><td class="strong hl-mono">INV-2025-12</td><td>December 2025</td><td>$109,450</td>
+              <td><span class="badge lime"><span class="dot-s"></span>Paid</span></td>
+              <td>15-Jan-2026</td>
+              <td><button class="btn btn-s" style="padding:6px 12px">PDF</button> <button class="btn btn-g" style="padding:6px 12px">CSV</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ================================================= -->
+    <!-- VIEW: ONBOARDING WIZARD                            -->
+    <!-- ================================================= -->
+    <div class="view" id="v-onboarding">
+      <div class="wizard-head">
+        <div class="prog-bar">
+          <div class="prog-s on"></div><div class="prog-s"></div><div class="prog-s"></div>
+          <div class="prog-s"></div><div class="prog-s"></div><div class="prog-s"></div><div class="prog-s"></div>
+        </div>
+        <div class="prog-l">
+          <span>Apply to Nebius Partner Program</span>
+          <span class="cur">Step <span id="wizStep">1</span> of 7</span>
+        </div>
+      </div>
+
+      <div class="card" style="max-width:820px" id="wizard-body">
+
+        <!-- Step 1 -->
+        <div class="wiz-step act" data-step="1">
+          <div class="page-t" style="margin-bottom:6px">What kind of partner are you?</div>
+          <div class="page-s">We tailor the onboarding and commercial terms to your partner type.</div>
+          <div class="rcard-grid">
+            <div class="rcard sel" onclick="selCard(this)"><span class="rcard-ico">▣</span><div class="rcard-t">Reseller</div><div class="rcard-d">Sell Nebius to your customers with markup</div></div>
+            <div class="rcard" onclick="selCard(this)"><span class="rcard-ico">⚙</span><div class="rcard-t">ISV</div><div class="rcard-d">Build your SaaS on Nebius compute</div></div>
+            <div class="rcard" onclick="selCard(this)"><span class="rcard-ico">◫</span><div class="rcard-t">Distributor</div><div class="rcard-d">Manage a network of resellers</div></div>
+            <div class="rcard" onclick="selCard(this)"><span class="rcard-ico">◇</span><div class="rcard-t">System Integrator</div><div class="rcard-d">Implement AI projects for enterprise</div></div>
+            <div class="rcard" onclick="selCard(this)"><span class="rcard-ico">◉</span><div class="rcard-t">MSP</div><div class="rcard-d">Manage Nebius clusters for clients</div></div>
+          </div>
+          <div class="flex-row" style="justify-content:flex-end;margin-top:20px"><button class="btn btn-p" onclick="wizNext()">Continue →</button></div>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="wiz-step" data-step="2" style="display:none">
+          <div class="page-t" style="margin-bottom:6px">Tell us about your company</div>
+          <div class="page-s">This helps us match you with the right Partner Manager.</div>
+          <div class="grid g2">
+            <div class="fld"><label class="fld-l">Legal company name</label><input class="inp" placeholder="e.g. AI Nordic Solutions AB"></div>
+            <div class="fld"><label class="fld-l">Country</label>
+              <select class="sel"><option>Sweden</option><option>Finland</option><option>Germany</option><option>France</option><option>Netherlands</option><option>United Kingdom</option><option>Other EU</option><option>Other</option></select>
+            </div>
+            <div class="fld"><label class="fld-l">Website</label><input class="inp" placeholder="https://"></div>
+            <div class="fld"><label class="fld-l">Est. annual revenue</label>
+              <select class="sel"><option>< $1M</option><option>$1M – $10M</option><option>$10M – $50M</option><option>$50M – $250M</option><option>$250M+</option></select>
+            </div>
+          </div>
+          <div class="flex-row" style="justify-content:space-between;margin-top:20px"><button class="btn btn-g" onclick="wizPrev()">← Back</button><button class="btn btn-p" onclick="wizNext()">Continue →</button></div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="wiz-step" data-step="3" style="display:none">
+          <div class="page-t" style="margin-bottom:6px">Primary contact</div>
+          <div class="page-s">This person will be your Partner Admin — they can invite teammates later.</div>
+          <div class="grid g2">
+            <div class="fld"><label class="fld-l">Full name</label><input class="inp" placeholder="Alex Lindqvist"></div>
+            <div class="fld"><label class="fld-l">Role</label>
+              <select class="sel"><option>VP Partnerships</option><option>Director Sales</option><option>CEO / Founder</option><option>Head of BD</option><option>Other</option></select>
+            </div>
+            <div class="fld" style="grid-column:1/-1"><label class="fld-l">Work email</label><input class="inp" placeholder="alex@ai-nordic.se"></div>
+          </div>
+          <div class="flex-row" style="justify-content:space-between;margin-top:20px"><button class="btn btn-g" onclick="wizPrev()">← Back</button><button class="btn btn-p" onclick="wizNext()">Continue →</button></div>
+        </div>
+
+        <!-- Step 4 -->
+        <div class="wiz-step" data-step="4" style="display:none">
+          <div class="page-t" style="margin-bottom:6px">Business fit</div>
+          <div class="page-s">Two questions about how you expect to work with Nebius.</div>
+          <div class="fld"><label class="fld-l">Typical customer profile</label>
+            <select class="sel"><option>Startups / SMB</option><option>Mid-market (50–500 employees)</option><option>Enterprise (500+)</option><option>Government / public sector</option><option>Mixed</option></select>
+          </div>
+          <div class="fld"><label class="fld-l">Expected first-year volume with Nebius (GPU-hours/month)</label>
+            <select class="sel"><option>&lt; 500</option><option>500 – 2,000</option><option>2,000 – 10,000</option><option>10,000+</option></select>
+          </div>
+          <div class="fld"><label class="fld-l">Which compliance frameworks matter to your customers? (select all)</label>
+            <div class="flex-row" style="flex-wrap:wrap;gap:8px">
+              <span class="badge gray" style="cursor:pointer">GDPR</span>
+              <span class="badge lime" style="cursor:pointer"><span class="dot-s"></span>EU AI Act</span>
+              <span class="badge lime" style="cursor:pointer"><span class="dot-s"></span>SecNumCloud</span>
+              <span class="badge gray" style="cursor:pointer">C5 (Germany)</span>
+              <span class="badge gray" style="cursor:pointer">SOC 2</span>
+              <span class="badge gray" style="cursor:pointer">HIPAA</span>
+            </div>
+          </div>
+          <div class="flex-row" style="justify-content:space-between;margin-top:20px"><button class="btn btn-g" onclick="wizPrev()">← Back</button><button class="btn btn-p" onclick="wizNext()">Continue →</button></div>
+        </div>
+
+        <!-- Step 5 -->
+        <div class="wiz-step" data-step="5" style="display:none">
+          <div class="page-t" style="margin-bottom:6px">Digital partnership agreement</div>
+          <div class="page-s">Standard terms for Registered tier. Higher tiers use DocuSign with custom terms.</div>
+          <div class="card" style="background:var(--panel2);max-height:260px;overflow-y:auto;font-size:12px;color:var(--gray-l);line-height:1.7;margin-bottom:16px">
+            <b style="color:var(--white)">Nebius Partner Agreement — Registered Tier (standard terms)</b><br><br>
+            1. <b>Grant of rights.</b> Nebius grants Partner a non-exclusive, worldwide, revocable right to resell, distribute, or build on Nebius Services, subject to this Agreement.<br><br>
+            2. <b>Partner obligations.</b> Partner will maintain SOC 2 or equivalent controls for customer data, comply with Nebius Acceptable Use Policy, and keep Nebius-provided materials confidential.<br><br>
+            3. <b>Commercials.</b> Wholesale pricing follows the current Nebius Partner Price List. Partner margin is 15–30% by tier. Services revenue is retained 100% by Partner.<br><br>
+            4. <b>Data.</b> Partner is Data Controller for its customers; Nebius is Data Processor. EU-hosted workloads by default for EU partners.<br><br>
+            5. <b>Term.</b> 12 months, auto-renewing. Termination for convenience with 60 days' notice.<br><br>
+            6. <b>Liability.</b> Capped at fees paid in the trailing 12 months.<br><br>
+            <i style="color:var(--gray)">Full text and definitions at nebius.com/partner/terms</i>
+          </div>
+          <label class="flex-row" style="cursor:pointer;gap:10px;margin-bottom:8px">
+            <input type="checkbox" checked style="width:16px;height:16px;accent-color:var(--lime)">
+            <span style="font-size:13px">I have read and agree to the Nebius Partner Agreement</span>
+          </label>
+          <div class="flex-row" style="justify-content:space-between;margin-top:20px"><button class="btn btn-g" onclick="wizPrev()">← Back</button><button class="btn btn-p" onclick="wizNext()">I agree →</button></div>
+        </div>
+
+        <!-- Step 6 -->
+        <div class="wiz-step" data-step="6" style="display:none">
+          <div class="page-t" style="margin-bottom:6px">Identity & access</div>
+          <div class="page-s">Choose how your team signs in. SSO is recommended for &gt;5 users.</div>
+          <div class="rcard-grid" style="grid-template-columns:1fr 1fr">
+            <div class="rcard sel" onclick="selCard(this)">
+              <span class="rcard-ico">🏢</span>
+              <div class="rcard-t">Corporate SSO</div>
+              <div class="rcard-d">SAML 2.0 or OIDC · works with Okta, Azure AD, Google Workspace, Ping</div>
+            </div>
+            <div class="rcard" onclick="selCard(this)">
+              <span class="rcard-ico">🔐</span>
+              <div class="rcard-t">Email + MFA</div>
+              <div class="rcard-d">Quick start without IT setup · upgrade to SSO later</div>
+            </div>
+          </div>
+          <div class="fld"><label class="fld-l">IdP metadata URL</label><input class="inp" placeholder="https://idp.your-company.com/metadata" value="https://idp.ai-nordic.se/metadata.xml"></div>
+          <div style="font-size:11px;color:var(--gray);margin-top:-8px;margin-bottom:16px">We will test the connection before activating SSO. You remain signed in with email + MFA meanwhile.</div>
+          <div class="flex-row" style="justify-content:space-between;margin-top:20px"><button class="btn btn-g" onclick="wizPrev()">← Back</button><button class="btn btn-p" onclick="wizNext()">Finish setup →</button></div>
+        </div>
+
+        <!-- Step 7 -->
+        <div class="wiz-step" data-step="7" style="display:none">
+          <div class="success" style="background:transparent;border:none;padding:12px 0">
+            <div class="success-ico">✓</div>
+            <div class="success-t">You're in.</div>
+            <div class="success-d">Your Nebius Partner account is ready. You are now the <b class="hl-lime">Partner Admin</b>. Next: invite your team, generate your first API key, or create a customer workspace.</div>
+            <div class="grid g3" style="max-width:700px;margin:0 auto;margin-top:10px">
+              <div class="card" style="cursor:pointer;text-align:left" onclick="go('dashboard')">
+                <div style="font-size:22px;margin-bottom:6px">→</div>
+                <div style="font-weight:600;margin-bottom:4px">Go to Dashboard</div>
+                <div style="font-size:11px;color:var(--gray)">See what's possible</div>
+              </div>
+              <div class="card" style="cursor:pointer;text-align:left" onclick="go('customers');openModal('create-customer')">
+                <div style="font-size:22px;margin-bottom:6px">+</div>
+                <div style="font-weight:600;margin-bottom:4px">Create first customer</div>
+                <div style="font-size:11px;color:var(--gray)">5 minutes · self-service</div>
+              </div>
+              <div class="card" style="cursor:pointer;text-align:left" onclick="go('settings')">
+                <div style="font-size:22px;margin-bottom:6px">👥</div>
+                <div style="font-weight:600;margin-bottom:4px">Invite your team</div>
+                <div style="font-size:11px;color:var(--gray)">Assign RBAC roles</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ================================================= -->
+    <!-- VIEW: INTERNAL (Nebius Partner Manager)            -->
+    <!-- ================================================= -->
+    <div class="view" id="v-internal">
+      <div class="hero-banner">
+        <div class="hb-ico">☆</div>
+        <div>
+          <div class="hb-t">Partner Manager Console</div>
+          <div class="hb-d">Internal view · Sara Chen · Partner Development Manager · EU</div>
+        </div>
+      </div>
+
+      <div class="grid g4" style="margin-bottom:20px">
+        <div class="stat-card"><div class="stat-lbl">Active partners</div><div class="stat-val">58</div><div class="stat-delta up">▲ 4 this month</div></div>
+        <div class="stat-card"><div class="stat-lbl">Channel-led ARR</div><div class="stat-val">$42.6M</div><div class="stat-delta up">▲ $8.4M QoQ</div></div>
+        <div class="stat-card"><div class="stat-lbl">★ MS+Meta % new bookings</div><div class="stat-val hl-lime">71%</div><div class="stat-sub">target 55% by Dec '26</div></div>
+        <div class="stat-card"><div class="stat-lbl">Alerts needing action</div><div class="stat-val" style="color:var(--amber)">7</div><div class="stat-sub">2 urgent</div></div>
+      </div>
+
+      <div class="grid g2" style="grid-template-columns:1.6fr 1fr">
+        <div>
+          <div class="section-t">Partners</div>
+          <table class="tbl">
+            <thead><tr><th>Partner</th><th>Type</th><th>Tier</th><th>MTD ARR</th><th>Last login</th><th>Health</th></tr></thead>
+            <tbody>
+              <tr><td class="strong">AI Nordic SI</td><td>Reseller</td><td><span class="badge lime">Silver</span></td><td>$184K</td><td>Today</td>
+                <td><div class="health good"><div class="health-val">87</div><div class="health-bar"><div class="health-fill" style="width:87%"></div></div></div></td></tr>
+              <tr><td class="strong">Capgemini AI Practice</td><td>GSI</td><td><span class="badge lime">Gold</span></td><td>$1.2M</td><td>Today</td>
+                <td><div class="health good"><div class="health-val">92</div><div class="health-bar"><div class="health-fill" style="width:92%"></div></div></div></td></tr>
+              <tr><td class="strong">TD SYNNEX EU</td><td>Distributor</td><td><span class="badge lime">Gold</span></td><td>$2.8M</td><td>2h ago</td>
+                <td><div class="health good"><div class="health-val">89</div><div class="health-bar"><div class="health-fill" style="width:89%"></div></div></div></td></tr>
+              <tr><td class="strong">CentML</td><td>ISV</td><td><span class="badge lime">Silver</span></td><td>$340K</td><td>Yesterday</td>
+                <td><div class="health good"><div class="health-val">78</div><div class="health-bar"><div class="health-fill" style="width:78%"></div></div></div></td></tr>
+              <tr><td class="strong">Deutsche AI Solutions</td><td>Reseller</td><td><span class="badge gray">Bronze</span></td><td>$48K</td><td>8d ago</td>
+                <td><div class="health mid"><div class="health-val">54</div><div class="health-bar"><div class="health-fill" style="width:54%"></div></div></div></td></tr>
+              <tr><td class="strong">OsloCloud</td><td>MSP</td><td><span class="badge gray">Bronze</span></td><td>$12K</td><td>23d ago</td>
+                <td><div class="health low"><div class="health-val">28</div><div class="health-bar"><div class="health-fill" style="width:28%"></div></div></div></td></tr>
+              <tr><td class="strong">Wubble</td><td>ISV</td><td><span class="badge gray">Bronze</span></td><td>$8K</td><td>4d ago</td>
+                <td><div class="health mid"><div class="health-val">62</div><div class="health-bar"><div class="health-fill" style="width:62%"></div></div></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div>
+          <div class="section-t">Alerts & queue</div>
+          <div class="alert-panel">
+            <div class="alert-item"><div class="alert-dot red"></div><div>
+              <div class="alert-t"><b>OsloCloud</b> inactive 23 days</div>
+              <div class="alert-d">Last revenue 21 days ago · Consider outreach or health intervention</div>
+            </div></div>
+            <div class="alert-item"><div class="alert-dot red"></div><div>
+              <div class="alert-t"><b>Deutsche AI Solutions</b> revenue down 34% MoM</div>
+              <div class="alert-d">Churn risk · Book QBR this week</div>
+            </div></div>
+            <div class="alert-item"><div class="alert-dot amber"></div><div>
+              <div class="alert-t">3 partner applications pending review</div>
+              <div class="alert-d">Oldest: 4 days · SLA target 48h</div>
+            </div></div>
+            <div class="alert-item"><div class="alert-dot amber"></div><div>
+              <div class="alert-t">Deal <b>Helsinki Pharma</b> pending &gt;12h</div>
+              <div class="alert-d">Approaching 24h auto-approve SLA</div>
+            </div></div>
+            <div class="alert-item"><div class="alert-dot blue"></div><div>
+              <div class="alert-t">Capgemini renewal due in 45 days</div>
+              <div class="alert-d">$1.2M ARR · Schedule renewal call</div>
+            </div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================================================= -->
+    <!-- VIEW: SETTINGS                                     -->
+    <!-- ================================================= -->
+    <div class="view" id="v-settings">
+      <div class="page-t">Organization Settings</div>
+      <div class="page-s">Users, RBAC, SSO, API keys, audit log</div>
+
+      <div class="tabs">
+        <div class="tab act">Users & Roles</div>
+        <div class="tab">SSO Configuration</div>
+        <div class="tab">API Keys</div>
+        <div class="tab">Audit Log</div>
+      </div>
+
+      <div class="flex-row" style="justify-content:space-between;margin-bottom:16px">
+        <div class="section-t" style="margin:0">Team members (4)</div>
+        <button class="btn btn-p">+ Invite user</button>
+      </div>
+
+      <table class="tbl">
+        <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Last login</th></tr></thead>
+        <tbody>
+          <tr><td class="strong">Alex Lindqvist</td><td>alex@ai-nordic.se</td>
+              <td><span class="badge lime">Partner Admin</span></td>
+              <td><span class="badge lime"><span class="dot-s"></span>Active</span></td><td>Now</td></tr>
+          <tr><td class="strong">Lars Holmberg</td><td>lars@ai-nordic.se</td>
+              <td><span class="badge blue">Finance Manager</span></td>
+              <td><span class="badge lime"><span class="dot-s"></span>Active</span></td><td>2h ago</td></tr>
+          <tr><td class="strong">Eva Karlsson</td><td>eva@ai-nordic.se</td>
+              <td><span class="badge blue">Sales Manager</span></td>
+              <td><span class="badge lime"><span class="dot-s"></span>Active</span></td><td>Yesterday</td></tr>
+          <tr><td class="strong">Jonas Berg</td><td>jonas@ai-nordic.se</td>
+              <td><span class="badge gray">Technical Engineer</span></td>
+              <td><span class="badge amber"><span class="dot-s"></span>Invited</span></td><td>—</td></tr>
+        </tbody>
+      </table>
+
+      <div class="section-t" style="margin-top:32px">Role definitions</div>
+      <div class="grid g2">
+        <div class="card"><b>Partner Admin</b><br><span style="font-size:12px;color:var(--gray)">Full access · user management · RBAC · SSO · all customer and billing data</span></div>
+        <div class="card"><b>Sales Manager</b><br><span style="font-size:12px;color:var(--gray)">Create customers · register deals · view usage · no billing or RBAC access</span></div>
+        <div class="card"><b>Finance Manager</b><br><span style="font-size:12px;color:var(--gray)">View and download invoices · margin reports · reconciliation · no customer creation</span></div>
+        <div class="card"><b>Technical Engineer</b><br><span style="font-size:12px;color:var(--gray)">API keys · docs · sandbox · no billing · no deal registration</span></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ============ MODAL: Create Customer ============ -->
+<div class="modal-scrim" id="m-create-customer">
+  <div class="modal">
+    <div class="modal-t">Create customer workspace</div>
+    <div class="modal-s">Self-service · workspace provisions in under 2 minutes</div>
+    <div class="fld"><label class="fld-l">Customer name</label><input class="inp" value="BNP Paribas AI Lab"></div>
+    <div class="grid g2">
+      <div class="fld"><label class="fld-l">Region</label>
+        <select class="sel"><option>EU-Finland (Mäntsälä)</option><option>EU-France (Paris)</option><option>UK (Longcross)</option><option>US-NJ (Vineland)</option><option>US-KC (Kansas City)</option></select>
+      </div>
+      <div class="fld"><label class="fld-l">Monthly spending limit (USD)</label><input class="inp" value="50,000"></div>
+    </div>
+    <div class="fld"><label class="fld-l">Billing contact</label><input class="inp" value="Dr. Marie Lefebvre · marie.lefebvre@bnpparibas.com"></div>
+    <div class="fld">
+      <label class="fld-l">Spending alerts</label>
+      <div class="flex-row" style="gap:8px">
+        <span class="badge lime"><span class="dot-s"></span>50%</span>
+        <span class="badge lime"><span class="dot-s"></span>80%</span>
+        <span class="badge lime"><span class="dot-s"></span>100%</span>
+      </div>
+    </div>
+    <div class="flex-row" style="justify-content:flex-end;gap:10px;margin-top:6px">
+      <button class="btn btn-g" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-p" onclick="createCustomer()">Create workspace</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL: Persona Switch ============ -->
+<div class="modal-scrim" id="m-persona">
+  <div class="modal" style="width:min(460px,90vw)">
+    <div class="modal-t">View as persona</div>
+    <div class="modal-s">Switch persona to see the portal from different angles. This is a prototype — all data is mocked.</div>
+    <div class="rcard-grid" style="grid-template-columns:1fr 1fr">
+      <div class="rcard sel" onclick="switchPersona('Reseller · AI Nordic SI','dashboard')"><span class="rcard-ico">▣</span><div class="rcard-t">Reseller</div><div class="rcard-d">Alex · AI Nordic SI</div></div>
+      <div class="rcard" onclick="switchPersona('New partner applying','onboarding')"><span class="rcard-ico">→</span><div class="rcard-t">New Partner</div><div class="rcard-d">Apply from scratch</div></div>
+      <div class="rcard" onclick="switchPersona('Nebius Partner Manager','internal')"><span class="rcard-ico">☆</span><div class="rcard-t">Internal PM</div><div class="rcard-d">Sara · Nebius PDM</div></div>
+      <div class="rcard" onclick="switchPersona('ISV Developer','dashboard')"><span class="rcard-ico">⚙</span><div class="rcard-t">ISV Developer</div><div class="rcard-d">Li · agentic startup</div></div>
+    </div>
+    <div class="flex-row" style="justify-content:flex-end;margin-top:6px">
+      <button class="btn btn-g" onclick="closeModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ====== NAVIGATION ======
+function go(view){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('act'));
+  document.getElementById('v-'+view).classList.add('act');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('act'));
+  const nav=document.querySelector(`.nav-item[data-view="${view}"]`);
+  if(nav) nav.classList.add('act');
+  // reset sub-views
+  if(view==='customers'){document.getElementById('cust-list').style.display='block';document.getElementById('cust-detail').style.display='none'}
+  if(view==='deals'){document.getElementById('deal-list').style.display='block';document.getElementById('deal-form').style.display='none';document.getElementById('deal-success').style.display='none'}
+  window.scrollTo(0,0);
+}
+
+// ====== MODALS ======
+function openModal(id){document.getElementById('m-'+id).classList.add('act')}
+function closeModal(){document.querySelectorAll('.modal-scrim').forEach(m=>m.classList.remove('act'))}
+document.querySelectorAll('.modal-scrim').forEach(m=>{
+  m.addEventListener('click',e=>{if(e.target===m) closeModal()})
+});
+function openPersonaSwitch(){openModal('persona')}
+function switchPersona(label,view){
+  document.getElementById('personaLabel').textContent=label;
+  closeModal();go(view);
+}
+function createCustomer(){
+  closeModal();
+  alert('Workspace "BNP Paribas AI Lab" is provisioning. You\'ll see it in the customer list in ~2 minutes.');
+  go('customers');
+}
+
+// ====== CUSTOMER DETAIL ======
+function openCustomerDetail(){
+  document.getElementById('cust-list').style.display='none';
+  document.getElementById('cust-detail').style.display='block';
+  drawUsageChart();
+  window.scrollTo(0,0);
+}
+function closeCustomerDetail(){
+  document.getElementById('cust-list').style.display='block';
+  document.getElementById('cust-detail').style.display='none';
+}
+
+// ====== DEAL FORM ======
+function showDealForm(){
+  document.getElementById('deal-list').style.display='none';
+  document.getElementById('deal-form').style.display='block';
+  document.getElementById('deal-success').style.display='none';
+  window.scrollTo(0,0);
+}
+function hideDealForm(){
+  document.getElementById('deal-list').style.display='block';
+  document.getElementById('deal-form').style.display='none';
+  document.getElementById('deal-success').style.display='none';
+}
+function submitDeal(){
+  document.getElementById('deal-form').style.display='none';
+  document.getElementById('deal-success').style.display='block';
+  window.scrollTo(0,0);
+}
+
+// ====== WIZARD ======
+let wizCurrent=1;
+function wizNext(){if(wizCurrent<7){wizCurrent++;renderWiz()}}
+function wizPrev(){if(wizCurrent>1){wizCurrent--;renderWiz()}}
+function renderWiz(){
+  document.querySelectorAll('.wiz-step').forEach(s=>s.style.display='none');
+  const cur=document.querySelector(`.wiz-step[data-step="${wizCurrent}"]`);
+  if(cur) cur.style.display='block';
+  document.getElementById('wizStep').textContent=wizCurrent;
+  document.querySelectorAll('.prog-s').forEach((p,i)=>{p.classList.toggle('on',i<wizCurrent)});
+}
+function selCard(el){
+  const group=el.parentElement;
+  group.querySelectorAll('.rcard').forEach(c=>c.classList.remove('sel'));
+  el.classList.add('sel');
+}
+
+// ====== CHARTS ======
+function drawChart(elId,data,max){
+  const el=document.getElementById(elId);
+  if(!el) return;
+  el.innerHTML='';
+  data.forEach(v=>{
+    const bar=document.createElement('div');
+    bar.className='chart-bar';
+    bar.style.height=(v/max*100)+'%';
+    bar.title=v;
+    el.appendChild(bar);
+  });
+}
+function drawUsageChart(){
+  // 30d of GPU-hours
+  const data=[120,145,160,155,170,155,140, 165,180,210,195,220,205,185, 195,240,260,225,210,230,215, 180,200,245,270,255,230,245,265,280];
+  drawChart('usageChart',data,300);
+}
+function drawRevChart(){
+  const data=[112,128,149,164,171,184];
+  drawChart('revChart',data,200);
+}
+
+// Init
+drawRevChart();
+
+// Keyboard shortcuts
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape') closeModal();
+});
+</script>
+</body>
+</html>
